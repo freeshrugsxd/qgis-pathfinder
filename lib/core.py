@@ -175,8 +175,9 @@ class Pathfinder:
         if path.suffix == '.vrt' and settings.original_vrt_ds.value():
             from xml.etree import ElementTree as ET  # noqa: PLC0415
             # return path to data source instead of virtual file
-            ds = ET.fromstring(path.read_text()).find('OGRVRTLayer').find('SrcDataSource')  # noqa: S314
-            if 'relativeToVRT' in ds.attrib:
+            # but first make sure the keys are actually there
+            ds = ET.fromstring(path.read_text()).find('OGRVRTLayer/SrcDataSource')  # noqa: S314
+            if ds is not None and 'relativeToVRT' in ds.attrib:
                 path = path.parent / ds.text if ds.attrib['relativeToVRT'] == '1' else Path(ds.text)
 
         # in case a shapefile was loaded from a directory
